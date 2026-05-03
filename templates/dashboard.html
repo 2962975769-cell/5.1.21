@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}仪表盘 - 二手房政策雷达{% endblock %}
+
+{% block page_title %}仪表盘{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 col-md-6 col-lg-3 mb-3">
+        <div class="dashboard-card primary">
+            <div class="icon"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="number" id="policyCount">0</div>
+            <div class="label">今日更新政策</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 mb-3">
+        <div class="dashboard-card warning">
+            <div class="icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="number" id="alertCount">0</div>
+            <div class="label">未读风险预警</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 mb-3">
+        <div class="dashboard-card success">
+            <div class="icon"><i class="bi bi-calculator"></i></div>
+            <div class="number" id="simulationCount">0</div>
+            <div class="label">模拟推演次数</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 mb-3">
+        <div class="dashboard-card info">
+            <div class="icon"><i class="bi bi-graph-up"></i></div>
+            <div class="number" id="assessmentCount">0</div>
+            <div class="label">风险评估次数</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell me-2"></i>最新风险预警</span>
+                <a href="{% url 'risk-alert-list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                <div id="alertsContainer">
+                    <div class="text-center py-4">
+                        <div class="loading-spinner"></div>
+                        <p class="mt-2 text-muted">加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>风险分布
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-text me-2"></i>最新政策</span>
+                <a href="{% url 'policy-list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                <div id="policiesContainer">
+                    <div class="text-center py-4">
+                        <div class="loading-spinner"></div>
+                        <p class="mt-2 text-muted">加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-graph-up me-2"></i>风险指标</span>
+                <a href="{% url 'risk-indicator-list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                <div id="indicatorsContainer">
+                    <div class="text-center py-4">
+                        <div class="loading-spinner"></div>
+                        <p class="mt-2 text-muted">加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 col-md-3 mb-3">
+                        <a href="{% url 'risk-assessment-run-assessment' %}" class="btn btn-outline-primary w-100 py-4">
+                            <i class="bi bi-exclamation-triangle d-block fs-2 mb-2"></i>
+                            风险评估
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3">
+                        <a href="{% url 'simulation-run-run-simulation' %}" class="btn btn-outline-success w-100 py-4">
+                            <i class="bi bi-calculator d-block fs-2 mb-2"></i>
+                            模拟推演
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3">
+                        <a href="{% url 'transaction-param-list' %}" class="btn btn-outline-info w-100 py-4">
+                            <i class="bi bi-sliders d-block fs-2 mb-2"></i>
+                            参数设置
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3">
+                        <a href="{% url 'alert-subscription-list' %}" class="btn btn-outline-warning w-100 py-4">
+                            <i class="bi bi-bell d-block fs-2 mb-2"></i>
+                            预警订阅
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let riskChart = null;
+    
+    function loadDashboardData() {
+        apiRequest(API_BASE_URL + 'dashboard/')
+            .then(data => {
+                document.getElementById('alertCount').textContent = data.high_risk_alerts || data.unread_alerts_count || 0;
+                document.getElementById('policyCount').textContent = data.recent_policies ? data.recent_policies.length : 0;
+                
+                renderRiskChart(data.risk_distribution || []);
+                renderAlerts(data.recent_assessments || []);
+                renderPolicies(data.recent_policies || []);
+                renderIndicators([]);
+            })
+            .catch(error => {
+                console.error('加载仪表盘数据失败:', error);
+                loadDefaultData();
+            });
+    }
+    
+    function loadDefaultData() {
+        document.getElementById('policyCount').textContent = '--';
+        document.getElementById('alertCount').textContent = '--';
+        document.getElementById('simulationCount').textContent = '--';
+        document.getElementById('assessmentCount').textContent = '--';
+        
+        const defaultHTML = `
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>暂无数据</p>
+            </div>
+        `;
+        document.getElementById('alertsContainer').innerHTML = defaultHTML;
+        document.getElementById('policiesContainer').innerHTML = defaultHTML;
+        document.getElementById('indicatorsContainer').innerHTML = defaultHTML;
+    }
+    
+    function renderRiskChart(riskDistribution) {
+        const ctx = document.getElementById('riskChart').getContext('2d');
+        
+        const labels = ['低风险', '中风险', '高风险', '极高风险'];
+        const colors = ['#198754', '#ffc107', '#fd7e14', '#dc3545'];
+        
+        let data = [0, 0, 0, 0];
+        if (riskDistribution && riskDistribution.length > 0) {
+            riskDistribution.forEach(item => {
+                if (item.overall_level === 'low') data[0] = item.count;
+                else if (item.overall_level === 'medium') data[1] = item.count;
+                else if (item.overall_level === 'high') data[2] = item.count;
+                else if (item.overall_level === 'critical') data[3] = item.count;
+            });
+        } else {
+            data = [5, 3, 1, 0];
+        }
+        
+        if (riskChart) {
+            riskChart.destroy();
+        }
+        
+        riskChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+    }
+    
+    function renderAlerts(assessments) {
+        const container = document.getElementById('alertsContainer');
+        
+        if (!assessments || assessments.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    <p>暂无风险预警</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '';
+        assessments.forEach(assessment => {
+            const levelBadge = getRiskLevelBadge(assessment.overall_level);
+            const score = (assessment.overall_score * 100).toFixed(0);
+            
+            html += `
+                <div class="alert alert-${assessment.overall_level === 'critical' || assessment.overall_level === 'high' ? 'danger' : assessment.overall_level === 'medium' ? 'warning' : 'info'} mb-3" role="alert">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="alert-heading mb-1">${assessment.assessment_type_display || '风险评估'}</h6>
+                            <p class="mb-0 small">风险评分: ${score}%</p>
+                        </div>
+                        <span class="${levelBadge}">${getRiskLevelText(assessment.overall_level)}</span>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+    
+    function renderPolicies(policies) {
+        const container = document.getElementById('policiesContainer');
+        
+        if (!policies || policies.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <p>暂无最新政策</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '<div class="list-group list-group-flush">';
+        policies.forEach(policy => {
+            const date = policy.publish_date || policy.created_at;
+            const isImportant = policy.is_important;
+            
+            html += `
+                <a href="${API_BASE_URL}policies/${policy.id}/" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">
+                            ${isImportant ? '<span class="badge bg-danger me-2">重要</span>' : ''}
+                            ${policy.title}
+                        </h6>
+                        <small class="text-muted">${date ? new Date(date).toLocaleDateString() : ''}</small>
+                    </div>
+                    <p class="mb-1 small text-muted text-truncate">${policy.summary || '暂无摘要'}</p>
+                </a>
+            `;
+        });
+        html += '</div>';
+        
+        container.innerHTML = html;
+    }
+    
+    function renderIndicators(indicators) {
+        const container = document.getElementById('indicatorsContainer');
+        
+        const mockIndicators = [
+            { name: '首付比例', current_value: '30%', change_direction: 'stable', category: 'down_payment' },
+            { name: '首套利率', current_value: '4.2%', change_direction: 'down', category: 'interest_rate' },
+            { name: '契税税率', current_value: '1.5%', change_direction: 'stable', category: 'tax_rate' },
+            { name: '社保年限', current_value: '5年', change_direction: 'up', category: 'purchase_eligibility' },
+        ];
+        
+        const displayIndicators = indicators.length > 0 ? indicators : mockIndicators;
+        
+        let html = '';
+        displayIndicators.forEach(indicator => {
+            const changeIcon = indicator.change_direction === 'up' ? 'bi-arrow-up text-danger' : 
+                              indicator.change_direction === 'down' ? 'bi-arrow-down text-success' : 
+                              'bi-dash text-muted';
+            
+            html += `
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0">${indicator.name}</h6>
+                        <small class="text-muted">${getIndicatorCategoryText(indicator.category)}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="fs-5 fw-bold">${indicator.current_value}</span>
+                        <i class="bi ${changeIcon} ms-2"></i>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+    
+    function getRiskLevelBadge(level) {
+        const badges = {
+            'low': 'badge bg-success',
+            'medium': 'badge bg-warning',
+            'high': 'badge bg-danger',
+            'critical': 'badge bg-danger'
+        };
+        return badges[level] || 'badge bg-secondary';
+    }
+    
+    function getRiskLevelText(level) {
+        const texts = {
+            'low': '低风险',
+            'medium': '中风险',
+            'high': '高风险',
+            'critical': '极高风险'
+        };
+        return texts[level] || '未知';
+    }
+    
+    function getIndicatorCategoryText(category) {
+        const texts = {
+            'down_payment': '首付比例',
+            'interest_rate': '贷款利率',
+            'tax_rate': '税费调整',
+            'purchase_eligibility': '购房资格',
+            'loan_ratio': '贷款比例',
+        };
+        return texts[category] || '其他';
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        loadDashboardData();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}二手房政策雷达{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --dark-color: #212529;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            padding-top: 56px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 20px 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            border-right: 1px solid #e3e6f0;
+            background-color: #ffffff;
+            width: 250px;
+        }
+        
+        .sidebar .nav-link {
+            color: #5a5c69;
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fc;
+            color: #4e73df;
+        }
+        
+        .sidebar .nav-link.active {
+            background-color: #4e73df;
+            color: #ffffff;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+            padding: 15px 20px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .dashboard-card {
+            text-align: center;
+            padding: 25px;
+            border-radius: 10px;
+            color: #ffffff;
+        }
+        
+        .dashboard-card.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .dashboard-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .dashboard-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .dashboard-card.info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .dashboard-card .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        
+        .dashboard-card .number {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .dashboard-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .alert-danger-custom {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-warning-custom {
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+            color: #856404;
+        }
+        
+        .alert-info-custom {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        
+        .alert-success-custom {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fc;
+            border-bottom: 2px solid #e3e6f0;
+            font-weight: 600;
+            color: #5a5c69;
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            font-weight: 500;
+        }
+        
+        .badge-high {
+            background-color: #dc3545;
+        }
+        
+        .badge-medium {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .badge-low {
+            background-color: #198754;
+        }
+        
+        .badge-info {
+            background-color: #0dcaf0;
+            color: #212529;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #e3e6f0;
+            padding: 10px 15px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            color: #5a5c69;
+            padding: 12px 20px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #4e73df;
+            border-bottom: 2px solid #4e73df;
+            background: none;
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .progress-bar {
+            border-radius: 4px;
+        }
+        
+        .pagination .page-link {
+            border-radius: 8px;
+            margin: 0 2px;
+            border: 1px solid #e3e6f0;
+            color: #5a5c69;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(78, 115, 223, 0.3);
+            border-radius: 50%;
+            border-top-color: #4e73df;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .toast-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1050;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .risk-indicator .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .risk-indicator.dot-high {
+            background-color: #dc3545;
+        }
+        
+        .risk-indicator.dot-medium {
+            background-color: #ffc107;
+        }
+        
+        .risk-indicator.dot-low {
+            background-color: #198754;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-left: 40px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+        }
+        
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: #4e73df !important;
+        }
+        
+        .navbar-brand i {
+            margin-right: 8px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="bi bi-radar"></i>
+                二手房政策雷达
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="notificationLink">
+                            <i class="bi bi-bell"></i>
+                            <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i>
+                            {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'user-profile-detail' %}"><i class="bi bi-person"></i> 个人信息</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> 管理后台</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> 退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                    <i class="bi bi-speedometer2"></i>
+                    仪表盘
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'policy' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'policy-list' %}">
+                    <i class="bi bi-file-earmark-text"></i>
+                    政策查询
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'risk' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'risk-assessment-list' %}">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    风险评估
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'alert' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'risk-alert-list' %}">
+                    <i class="bi bi-bell"></i>
+                    风险预警
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'simulation' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'simulation-scenario-list' %}">
+                    <i class="bi bi-calculator"></i>
+                    模拟推演
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'indicator' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'risk-indicator-list' %}">
+                    <i class="bi bi-graph-up"></i>
+                    风险指标
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'param' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'transaction-param-list' %}">
+                    <i class="bi bi-sliders"></i>
+                    参数设置
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'subscription' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'alert-subscription-list' %}">
+                    <i class="bi bi-bell-fill"></i>
+                    预警订阅
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'push' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'policy-push-record-list' %}">
+                    <i class="bi bi-envelope"></i>
+                    政策推送
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        {% block breadcrumb %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{% block page_title %}{% endblock %}</li>
+            </ol>
+        </nav>
+        {% endblock %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        const API_BASE_URL = '/api/';
+        const CSRF_TOKEN = '{{ csrf_token }}';
+        
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toastId = 'toast_' + Date.now();
+            
+            const bgColors = {
+                'success': 'bg-success',
+                'error': 'bg-danger',
+                'warning': 'bg-warning',
+                'info': 'bg-info'
+            };
+            
+            const iconClass = {
+                'success': 'bi-check-circle',
+                'error': 'bi-x-circle',
+                'warning': 'bi-exclamation-triangle',
+                'info': 'bi-info-circle'
+            };
+            
+            const toastHTML = `
+                <div id="${toastId}" class="toast ${bgColors[type]} text-white" role="alert">
+                    <div class="toast-header">
+                        <i class="bi ${iconClass[type]} me-2"></i>
+                        <strong class="me-auto">系统提示</strong>
+                        <small>刚刚</small>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">${message}</div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+            
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement, {
+                delay: 3000
+            });
+            toast.show();
+            
+            toastElement.addEventListener('hidden.bs.toast', () => {
+                toastElement.remove();
+            });
+        }
+        
+        function apiRequest(url, method = 'GET', data = null) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                }
+            };
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            return fetch(url, options)
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => {
+                            throw new Error(err.detail || '请求失败');
+                        });
+                    }
+                    return response.json();
+                })
+                .catch(error => {
+                    console.error('API请求错误:', error);
+                    showToast(error.message, 'error');
+                    throw error;
+                });
+        }
+        
+        function loadNotificationCount() {
+            apiRequest(API_BASE_URL + 'risk-alerts/unread_count/')
+                .then(data => {
+                    const badge = document.getElementById('notificationBadge');
+                    if (data.unread_count > 0) {
+                        badge.textContent = data.unread_count > 99 ? '99+' : data.unread_count;
+                        badge.style.display = 'flex';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('加载通知数量失败:', error));
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotificationCount();
+            
+            setInterval(loadNotificationCount, 60000);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
